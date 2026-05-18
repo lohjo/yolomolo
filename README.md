@@ -7,7 +7,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.1-green)](https://fastapi.tiangolo.com)
 
-**Live app:** https://mathscribe.vercel.app
+**Live app:** https://yolomolo.vercel.app
 
 ---
 
