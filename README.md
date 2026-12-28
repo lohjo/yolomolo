@@ -108,9 +108,9 @@ works, but entries live only for the session.
 npm run check
 ```
 
-That runs ESLint, `tsc --noEmit` and the Vitest suite, in that order, and is
-exactly what CI runs. Run the individual steps with `npm run lint`,
-`npm run typecheck` and `npm run test`.
+That runs ESLint, `tsc --noEmit`, the Vitest suite and the production build, in
+that order, and is exactly what CI runs. Run the individual steps with
+`npm run lint`, `npm run typecheck`, `npm run test` and `npm run build`.
 
 ## Optional: self-hosted pix2tex backend
 
