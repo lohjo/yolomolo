@@ -1,7 +1,4 @@
-/* ==========================================================================
-   MathScribe — Design Tokens
-   Dark-first scientific palette. MATLAB / Mathematica / Overleaf register.
-   ========================================================================== */
+/* Design tokens. Dark-first scientific palette, MATLAB / Mathematica / Overleaf register. */
 
 :root {
   --ink:          oklch(94%  0.010 260);
