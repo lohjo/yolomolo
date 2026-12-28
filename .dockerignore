@@ -1,0 +1,33 @@
+# The image only needs backend/ and frontend/. Everything else just makes the
+# build context bigger and slower to send to the daemon.
+.git
+.github
+.claude
+node_modules
+.next
+.vercel
+__tests__
+app
+components
+lib
+styles
+supabase
+training
+docs
+scripts
+*.md
+.env
+.env.local
+.env*.local
+package.json
+package-lock.json
+tsconfig.json
+vitest.config.ts
+next.config.mjs
+vercel.json
+middleware.ts
+auth.ts
+__pycache__
+*.pyc
+venv
+.venv
