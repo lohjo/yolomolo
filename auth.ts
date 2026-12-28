@@ -1,11 +1,9 @@
 import NextAuth from "next-auth"
 import Google from "next-auth/providers/google"
 import type { NextAuthConfig } from "next-auth"
+import { parseAllowlist, isAllowedEmail } from "@/lib/allowlist"
 
-const ALLOWED = (process.env.ALLOWED_EMAILS ?? "lohjohn02@gmail.com")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean)
+const ALLOWED = parseAllowlist(process.env.ALLOWED_EMAILS)
 
 const config: NextAuthConfig = {
   trustHost: true,
@@ -21,8 +19,7 @@ const config: NextAuthConfig = {
   },
   callbacks: {
     signIn({ user }) {
-      const email = user.email?.toLowerCase()
-      if (!email || !ALLOWED.includes(email)) {
+      if (!isAllowedEmail(user.email, ALLOWED)) {
         return "/auth/denied"
       }
       return true

@@ -2,6 +2,9 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
+  "git": {
+    "deploymentEnabled": false
+  },
   "functions": {
     "app/api/enhance/route.ts": { "maxDuration": 90 },
     "app/api/convert/route.ts": { "maxDuration": 90 }
