@@ -1,0 +1,68 @@
+name: Claude review
+
+# Manual only. This job calls a paid API, needs the ANTHROPIC_API_KEY secret,
+# and feeds a pull request diff written by anyone to a model whose output is
+# posted back with write access. Running it automatically on pull_request would
+# let a contributor's diff spend money and drive the comment it produces.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to review
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr diff "${{ inputs.pr }}" --repo "$GITHUB_REPOSITORY" > full.diff
+          grep -E '^(diff --git|[-+@])' full.diff | head -c 50000 > pr.diff
+          test -s pr.diff || { echo "Pull request ${{ inputs.pr }} has an empty diff."; exit 1; }
+
+      - name: Ask Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is not set on this repository. Add it under"
+            echo "Settings, Secrets and variables, Actions, or skip this workflow."
+            exit 1
+          fi
+          jq -n \
+            --arg sys "$(cat .claude/review-system-prompt.md)" \
+            --arg diff "$(cat pr.diff)" \
+            '{model:"claude-sonnet-4-5", max_tokens:4000, system:$sys,
+              messages:[{role:"user", content:$diff}]}' > request.json
+          curl -sS --fail-with-body https://api.anthropic.com/v1/messages \
+            -H "x-api-key: $ANTHROPIC_API_KEY" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "content-type: application/json" \
+            -d @request.json | jq -r '.content[0].text' > review.json
+
+      - name: Post the comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const raw = fs.readFileSync('review.json', 'utf8');
+            const body = require('./scripts/format-review.js')(JSON.parse(raw));
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number('${{ inputs.pr }}'),
+              body
+            });
