@@ -1,9 +1,9 @@
 import NextAuth from "next-auth"
 import Google from "next-auth/providers/google"
 import type { NextAuthConfig } from "next-auth"
-import { parseAllowlist, isAllowedEmail } from "@/lib/allowlist"
+import { allowlistFromEnv, isAllowedEmail } from "@/lib/allowlist"
 
-const ALLOWED = parseAllowlist(process.env.ALLOWED_EMAILS)
+const ALLOWED = allowlistFromEnv()
 
 const config: NextAuthConfig = {
   trustHost: true,

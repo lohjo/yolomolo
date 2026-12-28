@@ -13,7 +13,7 @@ and the production build. Commands, env vars and routes are in
 | Route and parser behaviour | `npm run test` |
 | The production build still compiles | `npm run build`, inside `npm run check` |
 | Every Python import is declared in a requirements file | `__tests__/backend/requirements.test.ts` |
-| An empty allowlist denies every sign-in | `__tests__/lib/allowlist.test.ts` |
+| An unset `ALLOWED_EMAILS` denies every sign-in, with no default | `__tests__/lib/allowlist.test.ts` |
 | No push deploys to Vercel | `git.deploymentEnabled` in `vercel.json` |
 | Secrets and scratch stay untracked | `.gitignore` |
 
@@ -37,7 +37,9 @@ and the production build. Commands, env vars and routes are in
 - Serve `frontend/` over HTTP, never `file://`. `getUserMedia` needs a secure
   context.
 - `ALLOWED_EMAILS` starts empty, so a fresh deployment denies every sign-in
-  until it is set. That is deliberate.
+  until it is set. That is deliberate. `auth.ts` gets the list from
+  `allowlistFromEnv`, which is the one place the variable is read and the only
+  place a test can stop a default address creeping back in.
 - `/api/enhance` and `/api/set-provider` have no interface. `ProviderPicker`
   exists but nothing renders it. Wiring it up is a feature, not a fix.
 - The FastAPI CORS regex accepts any `*.vercel.app` origin. Do not expose that
