@@ -12,7 +12,7 @@ describe("POST /api/set-provider", () => {
   })
 
   it("returns 401 when not authenticated", async () => {
-    vi.mocked(auth).mockResolvedValue(null)
+    vi.mocked(auth).mockResolvedValue(null as never)
     const { POST } = await import("@/app/api/set-provider/route")
     const req = new Request("http://localhost:3000/api/set-provider", {
       method: "POST",

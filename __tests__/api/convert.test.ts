@@ -13,7 +13,7 @@ describe("POST /api/convert", () => {
   })
 
   it("returns 401 when not authenticated", async () => {
-    vi.mocked(auth).mockResolvedValue(null)
+    vi.mocked(auth).mockResolvedValue(null as never)
     const { POST } = await import("@/app/api/convert/route")
     const req = {
       formData: vi.fn(),
