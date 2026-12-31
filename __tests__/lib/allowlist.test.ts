@@ -1,5 +1,9 @@
-import { describe, it, expect } from "vitest"
-import { parseAllowlist, isAllowedEmail } from "@/lib/allowlist"
+import { describe, it, expect, vi, afterEach } from "vitest"
+import {
+  parseAllowlist,
+  isAllowedEmail,
+  allowlistFromEnv,
+} from "@/lib/allowlist"
 
 describe("parseAllowlist", () => {
   it("splits, trims and lowercases a comma-separated list", () => {
@@ -32,5 +36,19 @@ describe("isAllowedEmail", () => {
   it("rejects a missing address", () => {
     expect(isAllowedEmail(null, ["user@example.com"])).toBe(false)
     expect(isAllowedEmail(undefined, ["user@example.com"])).toBe(false)
+  })
+})
+
+describe("allowlistFromEnv", () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it("yields no addresses when ALLOWED_EMAILS is unset, so there is no built-in default", () => {
+    vi.stubEnv("ALLOWED_EMAILS", undefined)
+    expect(allowlistFromEnv()).toEqual([])
+  })
+
+  it("reads the addresses the variable lists", () => {
+    vi.stubEnv("ALLOWED_EMAILS", "A@example.com, b@example.com")
+    expect(allowlistFromEnv()).toEqual(["a@example.com", "b@example.com"])
   })
 })

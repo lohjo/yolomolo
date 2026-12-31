@@ -27,8 +27,8 @@ needs `DEEPINFRA_API_KEY`. See [README.md](README.md#configuration).
 npm run check
 ```
 
-This runs lint, typecheck and tests, and is the same command CI runs. A pull
-request with a failing check will not be merged.
+This runs lint, typecheck, tests and the production build, and is the same
+command CI runs. A pull request with a failing check will not be merged.
 
 Add a test with any change to real logic: parsers, validation, route
 behaviour. Assert what a caller can observe, such as the status code and body a
